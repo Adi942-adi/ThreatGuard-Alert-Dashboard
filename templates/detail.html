@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alert Detail - ThreatGuard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .back-link {
+            color: #007bff;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .back-link:hover { text-decoration: underline; }
+        .alert-header {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+        .alert-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            min-width: 140px;
+        }
+        .meta-label { font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+        .meta-value { font-size: 0.95rem; color: #212529; }
+        .meta-value.monospace { font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; word-break: break-all; }
+        .severity-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .severity-critical { background: #f8d7da; color: #721c24; }
+        .severity-high { background: #ffe8cc; color: #9a4a00; }
+        .severity-medium { background: #fff3cd; color: #856404; }
+        .severity-low { background: #d4edda; color: #155724; }
+        .severity-info { background: #d1ecf1; color: #0c5460; }
+        .alert-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 8px; }
+        .alert-type { font-size: 0.85rem; color: #6c757d; }
+        .section {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #e9ecef; }
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .detail-field { display: flex; flex-direction: column; }
+        .detail-field.full-width { grid-column: 1 / -1; }
+        .field-label { font-size: 0.75rem; color: #6c757d; text-transform: uppercase; font-weight: 600; margin-bottom: 6px; }
+        .field-value { font-size: 0.95rem; color: #212529; }
+        .field-value.monospace { font-family: 'Consolas', 'Monaco', monospace; font-size: 0.85rem; word-break: break-all; background: #f8f9fa; padding: 8px; border-radius: 4px; }
+        .field-value.pre { white-space: pre-wrap; font-family: inherit; background: #f8f9fa; padding: 12px; border-radius: 4px; border: 1px solid #e9ecef; }
+        .recommendation {
+            background: #e7f3ff;
+            border: 1px solid #b6d7ff;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        .recommendation-title { font-weight: 600; color: #004085; margin-bottom: 8px; }
+        .reason {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            border-radius: 6px;
+            padding: 16px;
+        }
+        .reason-title { font-weight: 600; color: #856404; margin-bottom: 8px; }
+        .empty-notice { color: #6c757d; font-style: italic; }
+        .hash-display {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="back-link">← Back to Dashboard</a>
+            <h1 style="font-size: 1.5rem;">Alert Detail</h1>
+        </header>
+
+        <div class="alert-header">
+            <div class="alert-meta">
+                <div class="meta-item">
+                    <span class="meta-label">Timestamp</span>
+                    <span class="meta-value">{{ alert.timestamp[:19].replace('T', ' ') }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Severity</span>
+                    <span class="meta-value">
+                        <span class="severity-badge severity-{{ alert.severity.lower() }}">{{ alert.severity }}</span>
+                    </span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Type</span>
+                    <span class="meta-value">{{ alert.alert_type }}</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label">Alert ID</span>
+                    <span class="meta-value monospace">#{{ alert.id }}</span>
+                </div>
+            </div>
+            <h2 class="alert-title">{{ alert.title }}</h2>
+            <p class="alert-type">Alert Type: {{ alert.alert_type }}</p>
+        </div>
+
+        <div class="section">
+            <h3 class="section-title">Details</h3>
+            <div class="detail-grid">
+                {% if alert.detail %}
+                <div class="detail-field full-width">
+                    <span class="field-label">Description</span>
+                    <div class="field-value pre">{{ alert.detail }}</div>
+                </div>
+                {% endif %}
+                {% if alert.file_path %}
+                <div class="detail-field full-width">
+                    <span class="field-label">File Path</span>
+                    <div class="field-value monospace">{{ alert.file_path }}</div>
+                </div>
+                {% endif %}
+                {% if alert.file_name %}
+                <div class="detail-field">
+                    <span class="field-label">File Name</span>
+                    <div class="field-value monospace">{{ alert.file_name }}</div>
+                </div>
+                {% endif %}
+                {% if alert.sha256 %}
+                <div class="detail-field full-width">
+                    <span class="field-label">SHA-256 Hash</span>
+                    <div class="hash-display">{{ alert.sha256 }}</div>
+                </div>
+                {% endif %}
+                {% if alert.file_size %}
+                <div class="detail-field">
+                    <span class="field-label">File Size</span>
+                    <div class="field-value">{{ (alert.file_size / 1024)|round(2) }} KB</div>
+                </div>
+                {% endif %}
+                {% if alert.process_name %}
+                <div class="detail-field">
+                    <span class="field-label">Process Name</span>
+                    <div class="field-value">{{ alert.process_name }}</div>
+                </div>
+                {% endif %}
+                {% if alert.process_pid %}
+                <div class="detail-field">
+                    <span class="field-label">Process PID</span>
+                    <div class="field-value monospace">{{ alert.process_pid }}</div>
+                </div>
+                {% endif %}
+                {% if alert.port %}
+                <div class="detail-field">
+                    <span class="field-label">Port</span>
+                    <div class="field-value">{{ alert.port }}</div>
+                </div>
+                {% endif %}
+                {% if alert.registry_entry %}
+                <div class="detail-field full-width">
+                    <span class="field-label">Registry Entry</span>
+                    <div class="field-value monospace">{{ alert.registry_entry }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if alert.reason %}
+        <div class="section reason">
+            <div class="reason-title">Reason for Alert</div>
+            <div>{{ alert.reason }}</div>
+        </div>
+        {% endif %}
+
+        {% if alert.recommendation %}
+        <div class="section recommendation">
+            <div class="recommendation-title">Recommendation</div>
+            <div>{{ alert.recommendation }}</div>
+        </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 24px; color: #6c757d; font-size: 0.85rem;">
+            ThreatGuard - Local Alert Dashboard
+        </div>
+    </div>
+</body>
+</html>

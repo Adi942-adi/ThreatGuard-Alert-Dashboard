@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ThreatGuard Alert Dashboard</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 { font-size: 1.8rem; color: #1a1a1a; margin-bottom: 16px; }
+        .stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 12px 16px;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+        .stat-card.critical { border-left: 4px solid #dc3545; }
+        .stat-card.high { border-left: 4px solid #fd7e14; }
+        .stat-card.medium { border-left: 4px solid #ffc107; }
+        .stat-card.low { border-left: 4px solid #28a745; }
+        .stat-card.info { border-left: 4px solid #17a2b8; }
+        .stat-count { font-size: 1.5rem; font-weight: 700; }
+        .stat-label { font-size: 0.8rem; color: #6c757d; text-transform: uppercase; }
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-group { display: flex; gap: 8px; align-items: center; }
+        label { font-size: 0.9rem; font-weight: 500; }
+        select, input[type="text"] {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            background: #fff;
+        }
+        select { min-width: 140px; }
+        input[type="text"] { flex: 1; min-width: 200px; max-width: 400px; }
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary { background: #007bff; color: #fff; }
+        .btn-primary:hover { background: #0056b3; }
+        .btn-secondary { background: #6c757d; color: #fff; }
+        .btn-secondary:hover { background: #545b62; }
+        .alert-table-container { background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #e9ecef; }
+        th { background: #f8f9fa; font-weight: 600; font-size: 0.85rem; color: #495057; white-space: nowrap; }
+        tr:hover { background: #f8f9fa; }
+        .severity-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .severity-critical { background: #f8d7da; color: #721c24; }
+        .severity-high { background: #ffe8cc; color: #9a4a00; }
+        .severity-medium { background: #fff3cd; color: #856404; }
+        .severity-low { background: #d4edda; color: #155724; }
+        .severity-info { background: #d1ecf1; color: #0c5460; }
+        .alert-title { font-weight: 500; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .alert-detail { color: #6c757d; font-size: 0.85rem; max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .alert-time { font-size: 0.85rem; color: #6c757d; white-space: nowrap; }
+        .alert-type { font-size: 0.8rem; color: #495057; background: #e9ecef; padding: 2px 8px; border-radius: 4px; }
+        .pagination { display: flex; justify-content: center; gap: 4px; padding: 16px; }
+        .page-link {
+            padding: 8px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            color: #007bff;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .page-link:hover { background: #e9ecef; }
+        .page-link.active { background: #007bff; color: #fff; border-color: #007bff; }
+        .page-link.disabled { color: #6c757d; pointer-events: none; }
+        .empty-state { text-align: center; padding: 60px 20px; color: #6c757d; }
+        .empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.5; }
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        .auto-refresh input { width: 16px; height: 16px; }
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            color: #28a745;
+        }
+        .status-indicator::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .status-indicator.disconnected { color: #dc3545; }
+        .status-indicator.disconnected::before { background: #dc3545; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ThreatGuard Alert Dashboard</h1>
+            <div class="stats">
+                <div class="stat-card critical">
+                    <div class="stat-count" id="count-critical">0</div>
+                    <div class="stat-label">Critical</div>
+                </div>
+                <div class="stat-card high">
+                    <div class="stat-count" id="count-high">0</div>
+                    <div class="stat-label">High</div>
+                </div>
+                <div class="stat-card medium">
+                    <div class="stat-count" id="count-medium">0</div>
+                    <div class="stat-label">Medium</div>
+                </div>
+                <div class="stat-card low">
+                    <div class="stat-count" id="count-low">0</div>
+                    <div class="stat-label">Low</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-count" id="count-info">0</div>
+                    <div class="stat-label">Info</div>
+                </div>
+            </div>
+            <div class="filters">
+                <div class="filter-group">
+                    <label for="severity-filter">Severity:</label>
+                    <select id="severity-filter">
+                        <option value="">All</option>
+                        <option value="CRITICAL">Critical</option>
+                        <option value="HIGH">High</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="LOW">Low</option>
+                        <option value="INFO">Info</option>
+                    </select>
+                </div>
+                <div class="filter-group" style="flex: 1;">
+                    <label for="search-input">Search:</label>
+                    <input type="text" id="search-input" placeholder="Search alerts (title, detail, file path, file name)..." />
+                </div>
+                <button class="btn btn-primary" id="search-btn">Search</button>
+                <button class="btn btn-secondary" id="clear-btn">Clear</button>
+                <div class="auto-refresh">
+                    <input type="checkbox" id="auto-refresh" checked />
+                    <label for="auto-refresh">Auto-refresh (5s)</label>
+                    <span class="status-indicator" id="status-indicator">Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="alert-table-container">
+            <table id="alert-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Severity</th>
+                        <th>Type</th>
+                        <th>Title</th>
+                        <th>Detail</th>
+                    </tr>
+                </thead>
+                <tbody id="alert-body">
+                    {% if alerts %}
+                        {% for alert in alerts %}
+                        <tr data-id="{{ alert.id }}">
+                            <td class="alert-time">{{ alert.timestamp[:19].replace('T', ' ') }}</td>
+                            <td><span class="severity-badge severity-{{ alert.severity.lower() }}">{{ alert.severity }}</span></td>
+                            <td><span class="alert-type">{{ alert.alert_type }}</span></td>
+                            <td class="alert-title" title="{{ alert.title }}">{{ alert.title }}</td>
+                            <td class="alert-detail" title="{{ alert.detail }}">{{ alert.detail }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5">
+                                <div class="empty-state">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                    </svg>
+                                    <p>No alerts found</p>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pagination" id="pagination">
+            {% if total_pages > 1 %}
+                {% if page > 1 %}
+                    <a class="page-link" href="?page=1&severity={{ severity }}&search={{ search }}">First</a>
+                    <a class="page-link" href="?page={{ page - 1 }}&severity={{ severity }}&search={{ search }}">Previous</a>
+                {% else %}
+                    <span class="page-link disabled">First</span>
+                    <span class="page-link disabled">Previous</span>
+                {% endif %}
+                {% for p in range(1, total_pages + 1) %}
+                    {% if p == page %}
+                        <span class="page-link active">{{ p }}</span>
+                    {% else %}
+                        <a class="page-link" href="?page={{ p }}&severity={{ severity }}&search={{ search }}">{{ p }}</a>
+                    {% endif %}
+                {% endfor %}
+                {% if page < total_pages %}
+                    <a class="page-link" href="?page={{ page + 1 }}&severity={{ severity }}&search={{ search }}">Next</a>
+                    <a class="page-link" href="?page={{ total_pages }}&severity={{ severity }}&search={{ search }}">Last</a>
+                {% else %}
+                    <span class="page-link disabled">Next</span>
+                    <span class="page-link disabled">Last</span>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Initialize from server-rendered values
+        document.getElementById('severity-filter').value = '{{ severity }}';
+        document.getElementById('search-input').value = '{{ search }}';
+
+        // Update stat counts
+        const severityCounts = {{ severity_counts | tojson }};
+        Object.entries(severityCounts).forEach(([key, value]) => {
+            const el = document.getElementById('count-' + key.toLowerCase());
+            if (el) el.textContent = value;
+        });
+
+        let autoRefreshTimer = null;
+        let lastAlertCount = {{ total }};
+        let sse = null;
+
+        function connectSSE() {
+            sse = new EventSource('/events');
+            sse.onopen = () => updateStatus(true);
+            sse.onerror = () => {
+                updateStatus(false);
+                setTimeout(connectSSE, 5000); // Reconnect after 5s
+            };
+            sse.onmessage = (event) => {
+                if (event.data === 'connected') return;
+                try {
+                    const stats = JSON.parse(event.data);
+                    Object.entries(stats).forEach(([key, value]) => {
+                        const el = document.getElementById('count-' + key.toLowerCase());
+                        if (el) el.textContent = value;
+                    });
+                    // Trigger table refresh
+                    if (document.getElementById('auto-refresh').checked) {
+                        refreshTable();
+                    }
+                } catch (e) {
+                    console.warn('SSE parse error:', e);
+                }
+            };
+        }
+
+        function updateStatus(connected) {
+            const indicator = document.getElementById('status-indicator');
+            if (connected) {
+                indicator.textContent = 'Connected';
+                indicator.classList.remove('disconnected');
+            } else {
+                indicator.textContent = 'Disconnected (reconnecting...)';
+                indicator.classList.add('disconnected');
+            }
+        }
+
+        function refreshTable() {
+            const severity = document.getElementById('severity-filter').value;
+            const search = document.getElementById('search-input').value;
+            const params = new URLSearchParams();
+            if (severity) params.set('severity', severity);
+            if (search) params.set('search', search);
+            params.set('limit', 20);
+            params.set('offset', 0);
+
+            fetch('/api/alerts?' + params.toString())
+                .then(res => res.json())
+                .then(data => {
+                    renderTable(data.alerts);
+                    lastAlertCount = data.total;
+                })
+                .catch(err => console.error('Refresh error:', err));
+        }
+
+        function renderTable(alerts) {
+            const tbody = document.getElementById('alert-body');
+            if (alerts.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                                </svg>
+                                <p>No alerts found</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            tbody.innerHTML = alerts.map(alert => `
+                <tr data-id="${alert.id}" style="cursor: pointer;" onclick="window.location.href='/alert/${alert.id}'">
+                    <td class="alert-time">${alert.timestamp.slice(0, 19).replace('T', ' ')}</td>
+                    <td><span class="severity-badge severity-${alert.severity.toLowerCase()}">${alert.severity}</span></td>
+                    <td><span class="alert-type">${alert.alert_type}</span></td>
+                    <td class="alert-title" title="${escapeHtml(alert.title)}">${escapeHtml(alert.title)}</td>
+                    <td class="alert-detail" title="${escapeHtml(alert.detail)}">${escapeHtml(alert.detail)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Event listeners
+        document.getElementById('search-btn').addEventListener('click', () => {
+            const severity = document.getElementById('severity-filter').value;
+            const search = document.getElementById('search-input').value;
+            const params = new URLSearchParams();
+            if (severity) params.set('severity', severity);
+            if (search) params.set('search', search);
+            window.location.href = '?' + params.toString();
+        });
+
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            document.getElementById('severity-filter').value = '';
+            document.getElementById('search-input').value = '';
+            window.location.href = '/';
+        });
+
+        document.getElementById('search-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') document.getElementById('search-btn').click();
+        });
+
+        document.getElementById('severity-filter').addEventListener('change', () => {
+            document.getElementById('search-btn').click();
+        });
+
+        document.getElementById('auto-refresh').addEventListener('change', (e) => {
+            if (e.target.checked) {
+                startAutoRefresh();
+            } else {
+                stopAutoRefresh();
+            }
+        });
+
+        function startAutoRefresh() {
+            stopAutoRefresh();
+            autoRefreshTimer = setInterval(refreshTable, 5000);
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+                autoRefreshTimer = null;
+            }
+        }
+
+        // Make rows clickable (for detail page)
+        document.addEventListener('click', (e) => {
+            const row = e.target.closest('tr[data-id]');
+            if (row && !e.target.closest('a, button')) {
+                const id = row.dataset.id;
+                window.location.href = '/alert/' + id;
+            }
+        });
+
+        // Initialize
+        connectSSE();
+        if (document.getElementById('auto-refresh').checked) {
+            startAutoRefresh();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+psutil
+plyer
+win11toast
+flask

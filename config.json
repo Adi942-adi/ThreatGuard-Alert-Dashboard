@@ -1,0 +1,7 @@
+{
+  "interval_seconds": 15,
+  "max_hash_mb": 100,
+  "watch_folders": ["~/Downloads", "~/Desktop", "~/Documents"],
+  "risky_extensions": [".exe", ".scr", ".bat", ".cmd", ".com", ".pif", ".vbs", ".js", ".jse", ".wsf", ".ps1", ".msi", ".hta", ".lnk", ".jar", ".iso", ".img"],
+  "web_port": 5000
+}

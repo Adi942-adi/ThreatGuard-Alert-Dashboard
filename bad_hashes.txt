@@ -1,0 +1,5 @@
+# One SHA-256 hash of a known malicious file per line.
+# This first one is EICAR, the harmless standard antivirus test file.
+275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f
+# EICAR test file created during testing on 2026-12-24
+b73df2f7ff3cd868dbc7b37b7ff3dc16151cda1487c8a107751d0753d3f2e9f0
