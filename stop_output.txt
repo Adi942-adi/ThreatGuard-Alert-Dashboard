@@ -1,0 +1,3 @@
+Folder: D:\ThreatGuard\threat_guard\ 
+Stopping PID 8884
+Threat Guard stopped.

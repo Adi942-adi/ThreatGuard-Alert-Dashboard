@@ -1,0 +1,2 @@
+Folder: D:\ThreatGuard\threat_guard\ 
+Running powershell command 
